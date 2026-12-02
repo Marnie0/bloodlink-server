@@ -1,4 +1,5 @@
 const express = require("express");
+const cookieParser = require("cookie-parser");
 const app = express();
 const connectDB = require("./config/db.config.js");
 const authRoutes = require("./routes/auth/auth.routes");
@@ -9,7 +10,12 @@ require("dotenv").config();
 
 app.use(express.json());
 
-connectDB();
+app.use(cookieParser());
+
+app.use(async (req, res, next) => {
+  await connectDB();
+  next();
+});
 
 app.get("/", (req, res) => {
   res.status(200).json({
@@ -28,6 +34,16 @@ app.use((req, res) => {
   res.status(404).json({
     status: 404,
     message: "ROUTE NOT FOUND !",
+    data: null,
+  });
+});
+
+app.use((err, req, res, next) => {
+  const status = err.status || 500;
+  if (status === 500) console.error(err);
+  res.status(status).json({
+    status,
+    message: status === 500 ? "INTERNAL SERVER ERROR" : err.message,
     data: null,
   });
 });
