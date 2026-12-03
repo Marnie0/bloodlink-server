@@ -73,6 +73,10 @@ const userSchema = new mongoose.Schema(
       enum: ["active", "pending", "banned"],
       default: "active",
     },
+    // Set only by the admin moderation endpoints, never from registration data.
+    moderationNote: { type: String, trim: true, maxlength: 2000 },
+    moderatedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    moderatedAt: Date,
   },
   {
     timestamps: true,
