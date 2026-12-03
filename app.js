@@ -1,3 +1,4 @@
+require("dotenv").config();
 const express = require("express");
 const cookieParser = require("cookie-parser");
 const app = express();
@@ -6,16 +7,11 @@ const authRoutes = require("./routes/auth/auth.routes");
 const donationRoutes = require("./routes/donations/donation.routes");
 const requestRoutes = require("./routes/requests/request.routes");
 const dashboardRoutes = require("./routes/dashboard/dashboard.routes");
-require("dotenv").config();
+const errorHandler = require("./middleware/error.middleware");
 
 app.use(express.json());
 
 app.use(cookieParser());
-
-app.use(async (req, res, next) => {
-  await connectDB();
-  next();
-});
 
 app.get("/", (req, res) => {
   res.status(200).json({
@@ -23,6 +19,17 @@ app.get("/", (req, res) => {
     message: "API RUN SUCCESSFULLY",
     data: null,
   });
+});
+
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch {
+    const error = new Error("Database unavailable");
+    error.status = 503;
+    next(error);
+  }
 });
 
 app.use("/api/auth", authRoutes);
@@ -38,14 +45,6 @@ app.use((req, res) => {
   });
 });
 
-app.use((err, req, res, next) => {
-  const status = err.status || 500;
-  if (status === 500) console.error(err);
-  res.status(status).json({
-    status,
-    message: status === 500 ? "INTERNAL SERVER ERROR" : err.message,
-    data: null,
-  });
-});
+app.use(errorHandler);
 
 module.exports = app;
