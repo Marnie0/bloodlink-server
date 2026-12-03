@@ -1,10 +1,9 @@
 const mongoose = require("mongoose");
 let alreadyConnected = null;
-
 const connectDB = async () => {
   try {
-    const MONOG_URL = process.env.MONGO_URI;
-    if (!MONOG_URL) {
+    const MONGO_URL = process.env.MONGO_URL;
+    if (!MONGO_URL) {
       throw new Error("ERROR IN DataBase LINK CONNECTION");
     }
     if (mongoose.connection.readyState == 1) {
@@ -14,7 +13,7 @@ const connectDB = async () => {
       return alreadyConnected;
     }
     alreadyConnected = mongoose
-      .connect(MONOG_URL, {
+      .connect(MONGO_URL, {
         maxPoolSize: 5,
         serverSelectionTimeoutMS: 10000,
       })
