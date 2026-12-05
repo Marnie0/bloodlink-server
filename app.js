@@ -9,6 +9,13 @@ const requestRoutes = require("./routes/requests/request.routes");
 const dashboardRoutes = require("./routes/dashboard/dashboard.routes");
 const errorHandler = require("./middleware/error.middleware");
 
+// The frontend calls this API through a proxy (Vercel rewrite) instead of calling it directly with CORS.
+// Reason: the login cookie would be a third-party cookie on a different domain, and Safari (iPhone and Mac)
+// blocks third-party cookies, so login would fail there. Through the proxy, the cookie is first-party.
+// Because every request reaches us through a proxy, we trust it to pass the user's real IP
+// (X-Forwarded-For). The login rate limit needs that IP, otherwise all users would share one limit.
+app.set("trust proxy", 1);
+
 app.use(express.json());
 
 app.use(cookieParser());
