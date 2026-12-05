@@ -9,6 +9,9 @@ const requestRoutes = require("./routes/requests/request.routes");
 const dashboardRoutes = require("./routes/dashboard/dashboard.routes");
 const errorHandler = require("./middleware/error.middleware");
 
+app.set("trust proxy", 1);
+
+
 app.use(express.json());
 
 app.use(cookieParser());
