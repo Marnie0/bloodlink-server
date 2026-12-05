@@ -29,6 +29,9 @@ const register = async (req, res) => {
     return badRequest(res, "Password must be at least 8 characters long");
   }
 
+  // We don't check here if the email or phone is already used.
+  // Both are "unique" in the user model, so MongoDB rejects a duplicate with error code 11000,
+  // and middleware/error.middleware.js turns that error into a 409 response.
   const hashedPassword = await bcrypt.hash(password, 10);
 
   const user = await User.create({
