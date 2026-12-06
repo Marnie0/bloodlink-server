@@ -1,9 +1,11 @@
+
 const mongoose = require("mongoose");
 const Counter = require("./counter.model.js");
 
 const STATUSES = ["pledged", "cancelled", "donated", "no_show", "deferred"];
 const OUTCOMES = ["donated", "no_show", "deferred"]; // what a donor / requester / hospital can say happened
 const HOLDS_UNIT = ["pledged", "donated"]; // statuses that use up one of request.units
+
 
 const donationSchema = new mongoose.Schema(
   {

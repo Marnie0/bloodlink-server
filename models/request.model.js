@@ -111,6 +111,7 @@ requestSchema.pre("validate", async function () {
       if (!this.area) this.area = hospital.area;
     }
   }
+
 });
 
 requestSchema.index({ status: 1, createdAt: -1 });
