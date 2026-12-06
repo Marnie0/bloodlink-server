@@ -83,11 +83,13 @@ const getSingleRequest = async (req, res, next) => {
         area: hospital.area,
         address: hospital.address,
         partner: hospital.partner,
-        bloodBank: hospital.bloodBank ?? null,
-        hours: {
-          open: hospital.hours?.open ?? null,
-          close: hospital.hours?.close ?? null,
-        },
+        bloodBank: hospital.partner ? (hospital.bloodBank ?? null) : null,
+        hours: hospital.partner
+          ? {
+              open: hospital.hours?.open ?? null,
+              close: hospital.hours?.close ?? null,
+            }
+          : { open: null, close: null },
         location:
           coords?.length === 2 ? { lat: coords[1], lng: coords[0] } : null,
         distanceKm: STATIC_DISTANCE.km,
