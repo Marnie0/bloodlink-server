@@ -58,7 +58,6 @@ const requestSchema = new mongoose.Schema(
       default: "pending",
     },
     pledgedUnits: { type: Number, default: 0, min: 0 },
-
     reason: {
       type: String,
       trim: true,
@@ -77,7 +76,6 @@ const requestSchema = new mongoose.Schema(
       maxlength: 60,
       default: "قريب المريض",
     },
-
   },
   {
     timestamps: true,
@@ -95,11 +93,25 @@ const requestSchema = new mongoose.Schema(
 );
 
 requestSchema.pre("validate", async function () {
-  if (this.isNew && !this.referenceCode) {
+  if (!this.isNew) return;
+
+  if (!this.referenceCode) {
     const year = new Date().getFullYear();
-    const n = await Counter.next(`request-${year}`);
+    const n = await Counter.nextSeq(`request-${year}`);
     this.referenceCode = `BL-${year}-${String(n).padStart(6, "0")}`; // BL-2026-000001
   }
+
+  // governorate / area default to the hospital's (real data, not fake)
+  if ((!this.governorate || !this.area) && this.hospitalId) {
+    const hospital = await this.model("Hospital")
+      .findById(this.hospitalId)
+      .select("governorate area");
+    if (hospital) {
+      if (!this.governorate) this.governorate = hospital.governorate;
+      if (!this.area) this.area = hospital.area;
+    }
+  }
+
 });
 
 requestSchema.index({ status: 1, createdAt: -1 });

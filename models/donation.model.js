@@ -2,10 +2,10 @@
 const mongoose = require("mongoose");
 const Counter = require("./counter.model.js");
 
-
 const STATUSES = ["pledged", "cancelled", "donated", "no_show", "deferred"];
 const OUTCOMES = ["donated", "no_show", "deferred"]; // what a donor / requester / hospital can say happened
 const HOLDS_UNIT = ["pledged", "donated"]; // statuses that use up one of request.units
+
 
 const donationSchema = new mongoose.Schema(
   {
@@ -75,13 +75,11 @@ donationSchema.statics.STATUSES = STATUSES;
 donationSchema.statics.OUTCOMES = OUTCOMES;
 donationSchema.statics.HOLDS_UNIT = HOLDS_UNIT;
 
-
 donationSchema.pre("validate", async function () {
   if (this.isNew && !this.code) {
     const year = new Date().getFullYear();
     const n = await Counter.next(`donation-${year}`);
     this.code = `AP-${year}-${String(n).padStart(6, "0")}`; // AP-2026-000001
-
   }
   if (OUTCOMES.includes(this.status) && !this.confirmedAt) {
     this.confirmedAt = new Date();
