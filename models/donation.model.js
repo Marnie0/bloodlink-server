@@ -1,5 +1,7 @@
-const crypto = require("crypto");
+
 const mongoose = require("mongoose");
+const Counter = require("./counter.model.js");
+
 
 const STATUSES = ["pledged", "cancelled", "donated", "no_show", "deferred"];
 const OUTCOMES = ["donated", "no_show", "deferred"]; // what a donor / requester / hospital can say happened
@@ -73,10 +75,13 @@ donationSchema.statics.STATUSES = STATUSES;
 donationSchema.statics.OUTCOMES = OUTCOMES;
 donationSchema.statics.HOLDS_UNIT = HOLDS_UNIT;
 
-donationSchema.pre("validate", function () {
+
+donationSchema.pre("validate", async function () {
   if (this.isNew && !this.code) {
-    const digits = crypto.randomInt(0, 1_000_000).toString().padStart(6, "0");
-    this.code = `AP-${new Date().getFullYear()}-${digits}`;
+    const year = new Date().getFullYear();
+    const n = await Counter.next(`donation-${year}`);
+    this.code = `AP-${year}-${String(n).padStart(6, "0")}`; // AP-2026-000001
+
   }
   if (OUTCOMES.includes(this.status) && !this.confirmedAt) {
     this.confirmedAt = new Date();
