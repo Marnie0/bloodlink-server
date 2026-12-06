@@ -19,7 +19,11 @@ const requestSchema = new mongoose.Schema(
       required: true,
     },
     patientName: { type: String, required: true, trim: true, maxlength: 120 },
-    bloodType: { type: String, enum: ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"], required: true },
+    bloodType: {
+      type: String,
+      enum: ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"],
+      required: true,
+    },
     units: {
       type: Number,
       required: true,
@@ -39,6 +43,15 @@ const requestSchema = new mongoose.Schema(
     note: { type: String, trim: true, maxlength: 2000 },
     reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
     reviewedAt: Date,
+    trust: {
+      type: String,
+      enum: ["verified", "looks_valid", "needs_review", "pending"],
+      default: "pending",
+    },
+    pledgedUnits: { type: Number, default: 0, min: 0 },
+    reason: { type: String, trim: true, maxlength: 200 },
+    department: { type: String, trim: true, maxlength: 120 },
+    relation: { type: String, trim: true, maxlength: 60 },
   },
   {
     timestamps: true,
