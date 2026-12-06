@@ -58,6 +58,7 @@ const requestSchema = new mongoose.Schema(
       default: "pending",
     },
     pledgedUnits: { type: Number, default: 0, min: 0 },
+
     reason: {
       type: String,
       trim: true,
@@ -76,6 +77,7 @@ const requestSchema = new mongoose.Schema(
       maxlength: 60,
       default: "قريب المريض",
     },
+
   },
   {
     timestamps: true,
