@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const Counter = require("./counter.model.js");
 
 const userSchema = new mongoose.Schema(
   {
@@ -6,6 +7,11 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
+    },
+    memberCode:{
+      type: String,
+      unique: true,
+      sparse: true,
     },
     email: {
       type: String,
@@ -91,6 +97,14 @@ const userSchema = new mongoose.Schema(
     },
   },
 );
+
+userSchema.pre("validate", async function () {
+  if (this.isNew && !this.memberCode) {
+    const year = new Date().getFullYear();
+    const n = await Counter.next(`member-${year}`);
+    this.memberCode = `MB-${year}-${String(n).padStart(6, "0")}`;
+  }
+});
 
 userSchema.index({ location: "2dsphere" });
 
