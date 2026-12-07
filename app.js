@@ -1,12 +1,19 @@
 require("dotenv").config();
+
 const express = require("express");
 const cookieParser = require("cookie-parser");
 const app = express();
+
 const connectDB = require("./config/db.config.js");
+
+// Routes
 const authRoutes = require("./routes/auth/auth.routes.js");
 const donationRoutes = require("./routes/donations/donation.routes.js");
 const requestRoutes = require("./routes/requests/request.routes.js");
 const dashboardRoutes = require("./routes/dashboard/dashboard.route.js");
+const notificationRoutes = require("./routes/notifications/notification.routes.js");
+const hospitalRoutes = require("./routes/hospitals/hospital.routes.js");
+
 const errorHandler = require("./middleware/error.middleware.js");
 
 app.set("trust proxy", 1);
@@ -34,11 +41,15 @@ app.get("/", (req, res) => {
   });
 });
 
+// API Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/donations", donationRoutes);
 app.use("/api/requests", requestRoutes);
 app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/notifications", notificationRoutes);
+app.use("/api/hospitals", hospitalRoutes);
 
+// Not Found
 app.use((req, res) => {
   res.status(404).json({
     status: 404,
