@@ -11,7 +11,7 @@ counterSchema.statics.next = async function (key) {
     this.findOneAndUpdate(
       { _id: key },
       { $inc: { seq: 1 } },
-      { new: true, upsert: true },
+      { returnDocument: "after", upsert: true },
     );
   try {
     return (await run()).seq;
