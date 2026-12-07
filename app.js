@@ -13,6 +13,7 @@ const requestRoutes = require("./routes/requests/request.routes.js");
 const dashboardRoutes = require("./routes/dashboard/dashboard.route.js");
 const notificationRoutes = require("./routes/notifications/notification.routes.js");
 const hospitalRoutes = require("./routes/hospitals/hospital.routes.js");
+const statsRoutes = require("./routes/stats/stats.routes");
 
 const errorHandler = require("./middleware/error.middleware.js");
 
@@ -48,6 +49,7 @@ app.use("/api/requests", requestRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/hospitals", hospitalRoutes);
+app.use("/api/stats", statsRoutes);
 
 // Not Found
 app.use((req, res) => {
