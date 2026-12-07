@@ -97,7 +97,7 @@ requestSchema.pre("validate", async function () {
 
   if (!this.referenceCode) {
     const year = new Date().getFullYear();
-    const n = await Counter.nextSeq(`request-${year}`);
+    const n = await Counter.next(`request-${year}`);
     this.referenceCode = `BL-${year}-${String(n).padStart(6, "0")}`; // BL-2026-000001
   }
 
@@ -111,7 +111,6 @@ requestSchema.pre("validate", async function () {
       if (!this.area) this.area = hospital.area;
     }
   }
-
 });
 
 requestSchema.index({ status: 1, createdAt: -1 });
