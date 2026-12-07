@@ -37,20 +37,7 @@ const reportSchema = new mongoose.Schema(
     reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
     reviewedAt: Date,
   },
-  {
-    timestamps: true,
-    strict: "throw",
-    optimisticConcurrency: true,
-    toJSON: {
-      transform(doc, result) {
-        result.id = result._id;
-        delete result._id;
-        delete result.__v;
-        return result;
-      },
-    },
-  },
+  { timestamps: true },
 );
 
-reportSchema.index({ status: 1, createdAt: -1 });
 module.exports = mongoose.model("Report", reportSchema);

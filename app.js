@@ -3,26 +3,17 @@ const express = require("express");
 const cookieParser = require("cookie-parser");
 const app = express();
 const connectDB = require("./config/db.config.js");
-const authRoutes = require("./routes/auth/auth.routes");
-const donationRoutes = require("./routes/donations/donation.routes");
-const requestRoutes = require("./routes/requests/request.routes");
-const dashboardRoutes = require("./routes/dashboard/dashboard.routes");
-const errorHandler = require("./middleware/error.middleware");
+const authRoutes = require("./routes/auth/auth.routes.js");
+const donationRoutes = require("./routes/donations/donation.routes.js");
+const requestRoutes = require("./routes/requests/request.routes.js");
+const dashboardRoutes = require("./routes/dashboard/dashboard.route.js");
+const errorHandler = require("./middleware/error.middleware.js");
 
 app.set("trust proxy", 1);
-
 
 app.use(express.json());
 
 app.use(cookieParser());
-
-app.get("/", (req, res) => {
-  res.status(200).json({
-    status: 200,
-    message: "API RUN SUCCESSFULLY",
-    data: null,
-  });
-});
 
 app.use(async (req, res, next) => {
   try {
@@ -33,6 +24,14 @@ app.use(async (req, res, next) => {
     error.status = 503;
     next(error);
   }
+});
+
+app.get("/", (req, res) => {
+  res.status(200).json({
+    status: 200,
+    message: "API RUN SUCCESSFULLY",
+    data: null,
+  });
 });
 
 app.use("/api/auth", authRoutes);
