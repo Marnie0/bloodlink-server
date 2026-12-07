@@ -8,6 +8,7 @@ const donationRoutes = require("./routes/donations/donation.routes");
 const requestRoutes = require("./routes/requests/request.routes");
 const dashboardRoutes = require("./routes/dashboard/dashboard.routes");
 const notificationRoutes = require("./routes/notifications/notification.routes");
+const hospitalRoutes = require("./routes/hospitals/hospital.routes");
 const errorHandler = require("./middleware/error.middleware");
 
 // The frontend calls this API through a proxy (Vercel rewrite) instead of calling it directly with CORS.
@@ -45,6 +46,7 @@ app.use("/api/donations", donationRoutes);
 app.use("/api/requests", requestRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/hospitals", hospitalRoutes);
 
 app.use((req, res) => {
   res.status(404).json({
