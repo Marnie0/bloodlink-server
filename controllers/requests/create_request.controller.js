@@ -3,13 +3,25 @@ const cloudinary = require("../../config/cloudinary");
 const Hospital = require("../../models/hospital.model");
 const Request = require("../../models/request.model");
 const Paper = require("../../models/paper.model");
-const { httpError } = require("../../middleware/dashboard-validation");
+const Counter = require("../../models/counter.model");
 
 const BLOOD_TYPES = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 const URGENCY = ["normal", "urgent"];
-const MAX_UNITS = 6;
+const MAX_UNITS = 6; // same limit as the form
 
-// رفع الملف من الذاكرة (multer memoryStorage) لـ Cloudinary
+const httpError = (status, message) => Object.assign(new Error(message), { status });
+
+// The browser sets file.mimetype itself, so also check the first bytes of the file.
+function looksLikeAllowedFile(buffer) {
+  const startsWith = (...bytes) => bytes.every((byte, i) => buffer[i] === byte);
+  return (
+    startsWith(0xff, 0xd8, 0xff) || // JPG
+    startsWith(0x89, 0x50, 0x4e, 0x47) || // PNG
+    startsWith(0x25, 0x50, 0x44, 0x46) // PDF
+  );
+}
+
+// Upload the file from memory (multer memoryStorage) to Cloudinary
 function uploadToCloudinary(buffer) {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
@@ -20,15 +32,22 @@ function uploadToCloudinary(buffer) {
   });
 }
 
-// POST /api/requests (multipart: الحقول + ملف اسمه "paper")
+// POST /api/requests (multipart/form-data: the fields + a file called "paper")
+// requesterId always comes from the login (req.user), never from the body.
 const create_request = async (req, res, next) => {
   let uploaded = null;
   try {
-    const { hospitalId, bloodType, urgency = "normal", neededBy } = req.body;
-    const patientName = String(req.body.patientName ?? "").trim();
-    const units = Number(req.body.units);
+    const body = req.body ?? {};
+    const hospitalId = typeof body.hospitalId === "string" ? body.hospitalId : "";
+    const bloodType = body.bloodType;
+    const urgency = body.urgency ?? "normal";
+    const patientName = String(body.patientName ?? "").trim();
+    const units = Number(body.units);
 
     if (!req.file) throw httpError(400, "Paper file is required");
+    if (!looksLikeAllowedFile(req.file.buffer)) {
+      throw httpError(400, "Invalid file type. Only JPG, PNG or PDF are allowed.");
+    }
     if (!mongoose.isValidObjectId(hospitalId)) throw httpError(400, "Invalid hospital");
     if (!patientName || patientName.length > 120) throw httpError(400, "Patient name is required");
     if (!BLOOD_TYPES.includes(bloodType)) throw httpError(400, "Invalid blood type");
@@ -36,7 +55,7 @@ const create_request = async (req, res, next) => {
       throw httpError(400, `Units must be from 1 to ${MAX_UNITS}`);
     }
     if (!URGENCY.includes(urgency)) throw httpError(400, "Invalid urgency");
-    const needed = new Date(neededBy);
+    const needed = new Date(body.neededBy);
     if (Number.isNaN(needed.getTime()) || needed <= new Date()) {
       throw httpError(400, "neededBy must be a date in the future");
     }
@@ -46,36 +65,47 @@ const create_request = async (req, res, next) => {
       throw httpError(400, "The hospital must exist and be approved");
     }
 
-    // الرفع قبل الـ transaction علشان الاتصال بـ Cloudinary ميمسكش قاعدة البيانات
+    // Upload first, outside the transaction, so a slow Cloudinary call never holds the database
     uploaded = await uploadToCloudinary(req.file.buffer);
 
+    const year = new Date().getFullYear();
+    const paperNumber = await Counter.next(`paper-${year}`);
+
+    // The request and its paper are created together, or not at all
     const { request, paper } = await mongoose.connection.transaction(async (session) => {
       const [request] = await Request.create(
         [
           {
-            requesterId: req.user._id, // مستخدم  dashboard اللي بيعمل الطلب
+            requesterId: req.user._id,
             hospitalId: hospital._id,
             patientName,
             bloodType,
             units,
             urgency,
             neededBy: needed,
+            governorate: hospital.governorate,
+            area: hospital.area,
+            // status stays "pending": only an admin or the hospital approves it
           },
         ],
         { session },
       );
-      const paper = new Paper({
-        userId: req.user._id,
-        hospitalId: hospital._id,
-        requestId: request._id,
-        name: patientName,
-        type: "blood_request",
-        bloodType,
-        documentUrl: uploaded.secure_url,
-        urgent: urgency === "urgent",
-      });
-      paper.referenceCode = "PP-" + paper._id.toString().toUpperCase();
-      await paper.save({ session });
+
+      const [paper] = await Paper.create(
+        [
+          {
+            owner: req.user._id,
+            hospital: hospital._id,
+            request: request._id,
+            referenceNumber: `PP-${year}-${String(paperNumber).padStart(6, "0")}`,
+            documentType: "blood_request",
+            bloodType,
+            documentUrl: uploaded.secure_url,
+            isUrgent: urgency === "urgent",
+          },
+        ],
+        { session },
+      );
       return { request, paper };
     });
 
@@ -94,7 +124,7 @@ const create_request = async (req, res, next) => {
       },
     });
   } catch (error) {
-    // لو الـ transaction فشل بعد الرفع، امسح الملف علشان ميفضلش يتيم
+    // If anything failed after the upload, delete the file so it is not left orphaned
     if (uploaded) {
       cloudinary.uploader
         .destroy(uploaded.public_id, { resource_type: uploaded.resource_type })
