@@ -1,5 +1,5 @@
-const Donation = require("../../models/donation.model");
-const Request = require("../../models/request.model");
+const Donation = require("../../models/donation.model.js");
+const Request = require("../../models/request.model.js");
 
 const removeDonation = async (req, res, next) => {
   try {
@@ -15,13 +15,11 @@ const removeDonation = async (req, res, next) => {
     }
 
     if (donation.status !== "pledged") {
-      return res
-        .status(409)
-        .json({
-          status: 409,
-          message: "This donation can no longer be cancelled",
-          data: null,
-        });
+      return res.status(409).json({
+        status: 409,
+        message: "This donation can no longer be cancelled",
+        data: null,
+      });
     }
 
     donation.status = "cancelled"; // soft cancel: the donor can accept again later

@@ -1,5 +1,5 @@
-const Donation = require("../models/donation.model");
-const Request = require("../models/request.model");
+const Donation = require("../models/donation.model.js");
+const Request = require("../models/request.model.js");
 
 // Call after a donation reaches a final status (donated / no_show / deferred).
 module.exports = async function applyOutcomeToRequest(donation) {
