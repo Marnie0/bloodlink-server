@@ -1,10 +1,10 @@
 const multer = require('multer');
 const storage = multer.memoryStorage();
 const fileFilter = (req,file,next) => {
-  const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+  const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'];
   
     if (!allowedTypes.includes(file.mimetype)) {
-        const error = new Error('Invalid file type. Only JPEG, JPG, and PNG are allowed.');
+       const error = new Error('Invalid file type. Only JPEG, PNG and PDF are allowed.');
         error.status = 400;
         return next(error);
     }

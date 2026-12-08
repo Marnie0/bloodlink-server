@@ -20,6 +20,9 @@ function errorHandler(err, req, res, next) {
   } else if (err.name === "VersionError") {
     status = 409;
     message = "This record changed. Reload it before trying again";
+  } else if (err.name === "MulterError") {
+    status = err.code === "LIMIT_FILE_SIZE" ? 413 : 400;
+    message = err.code === "LIMIT_FILE_SIZE" ? "File is larger than 4 MB" : err.message;
   }
 
   if (status === 500) console.error(err);
