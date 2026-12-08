@@ -1,6 +1,6 @@
 const Donation = require("../../models/donation.model.js");
-const Request = require("../../models/request.model,js");
-const { canDonateTo } = require("../../constants/compat,js");
+const Request = require("../../models/request.model.js");
+const { canDonateTo } = require("../../constants/compat.js");
 
 const addDonation = async (req, res, next) => {
   try {
