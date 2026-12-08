@@ -51,7 +51,7 @@ const getSingleRequest = async (req, res, next) => {
     const paper =
       request.trust === "verified"
         ? await Paper.findOne({
-            requestId: request._id,
+            request: request._id,
             status: "approved",
           }).select("reviewedAt")
         : null;
