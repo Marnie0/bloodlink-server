@@ -33,7 +33,7 @@ const requestSchema = new mongoose.Schema(
       validate: Number.isInteger,
       default: 1,
     },
-    urgency: { type: String, enum: ["normal", "urgent"], default: "normal" },
+    urgency: { type: String, enum: ["normal", "urgent", "critical"], default: "normal" },
     neededBy: { type: Date, required: true },
     governorate: { type: String, required: true, trim: true, maxlength: 100 },
     area: { type: String, required: true, trim: true, maxlength: 200 },
