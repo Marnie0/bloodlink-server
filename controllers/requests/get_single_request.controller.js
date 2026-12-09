@@ -16,11 +16,18 @@ const shortName = (name = "") => {
   return second ? `${first} ${second[0]}.` : first;
 };
 
+// The link can hold the reference code (BL-2026-000123) or the database id
+const REFERENCE_CODE = /^BL-\d{4}-\d{6}$/;
+
 const getSingleRequest = async (req, res, next) => {
   try {
     const user = req.user;
+    const { id } = req.params;
+    const filter = REFERENCE_CODE.test(id)
+      ? { referenceCode: id }
+      : { _id: id };
 
-    const request = await Request.findById(req.params.id)
+    const request = await Request.findOne(filter)
       .populate("hospitalId", HOSPITAL_FIELDS)
       .populate("requesterId", "name phone");
     if (!request) {

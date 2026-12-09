@@ -1,6 +1,7 @@
 const Donation = require("../../models/donation.model.js");
 const Request = require("../../models/request.model.js");
 const { canDonateTo } = require("../../constants/compat.js");
+const notify = require("../../services/notification.service.js");
 
 const addDonation = async (req, res, next) => {
   try {
@@ -102,6 +103,13 @@ const addDonation = async (req, res, next) => {
       ); // give the unit back
       throw err; // a double-tap lands here as a duplicate key (409) via the error middleware
     }
+
+    // tell the requester (the bell in the header)
+    await notify(
+      request.requesterId,
+      "وافق متبرع على طلبك",
+      `/requests/${request.referenceCode}`,
+    );
 
     return res
       .status(201)
