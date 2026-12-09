@@ -11,6 +11,5 @@ const router = express.Router();
 router.post("/", authenticate, authorize("donor"), add_donation);
 router.patch("/:id", authenticate, update_donation);
 router.delete("/:id", authenticate, remove_donation);
-router.delete("/", empty_donations);
 
 module.exports = router;
