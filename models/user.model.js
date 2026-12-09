@@ -8,7 +8,7 @@ const userSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
-    memberCode:{
+    memberCode: {
       type: String,
       unique: true,
       sparse: true,
@@ -73,6 +73,11 @@ const userSchema = new mongoose.Schema(
     avatarUrl: {
       type: String,
       default: null,
+    },
+    available: {
+      // تحديد إذا كان المتبرع متاح لاستقبال طلبات التبرع
+      type: Boolean,
+      default: true,
     },
     status: {
       type: String,
