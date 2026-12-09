@@ -31,7 +31,7 @@ const deleteCertificateFile = async (publicId, resourceType) => {
 };
 
 // لينك موقّع بيفتح الشهادة لمدة 10 دقايق بس.
-// ده للأدمن (خالد) عشان يشوف الشهادة وهو بيراجعها — شوف INTEGRATION_GUIDE.md
+// ده للأدمن عشان يشوف الشهادة وهو بيراجعها (بيستخدمه viewableUrl تحت)
 const getCertificateLink = (paper) => {
   if (!paper.documentPublicId) return null; // ورقة قديمة اترفعت public قبل الشغل ده
   const tenMinutesFromNow = Math.floor(Date.now() / 1000) + 10 * 60; // Cloudinary عايز الوقت بالثواني
@@ -50,7 +50,13 @@ const nextCertificateNumber = async () => {
   return `BC-${year}-${String(number).padStart(6, "0")}`;
 };
 
+// The link the admin page opens: a certificate is private, so it gets a signed 10-minute link.
+// Any other paper (a request paper) is public on Cloudinary and keeps its own link.
+const viewableUrl = (paper) =>
+  (paper.documentType === "blood_certificate" && getCertificateLink(paper)) || paper.documentUrl;
+
 module.exports = {
+  viewableUrl,
   uploadPrivateCertificate,
   deleteCertificateFile,
   getCertificateLink,
