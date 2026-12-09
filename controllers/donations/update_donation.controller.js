@@ -1,6 +1,6 @@
-const Donation = require("../../models/donation.model");
-const Request = require("../../models/request.model");
-const applyOutcomeToRequest = require("../../services/apply_outcome");
+const Donation = require("../../models/donation.model.js");
+const Request = require("../../models/request.model.js");
+const applyOutcomeToRequest = require("../../services/apply_outcome.js");
 
 const updateDonation = async (req, res, next) => {
   try {

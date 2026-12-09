@@ -1,6 +1,7 @@
-const Donation = require("../../models/donation.model");
-const Request = require("../../models/request.model");
-const { canDonateTo } = require("../../constants/compat");
+const Donation = require("../../models/donation.model.js");
+const Request = require("../../models/request.model.js");
+const { canDonateTo } = require("../../constants/compat.js");
+const notify = require("../../services/notification.service.js");
 
 const addDonation = async (req, res, next) => {
   try {
@@ -9,13 +10,11 @@ const addDonation = async (req, res, next) => {
 
     // rule: only donors can accept
     if (!donor.roles.includes("donor")) {
-      return res
-        .status(403)
-        .json({
-          status: 403,
-          message: "Only donors can accept requests",
-          data: null,
-        });
+      return res.status(403).json({
+        status: 403,
+        message: "Only donors can accept requests",
+        data: null,
+      });
     }
     //checking if frontend send a requestId
     if (!requestId) {
@@ -33,24 +32,20 @@ const addDonation = async (req, res, next) => {
 
     // rule: donors can not accept their own request
     if (request.requesterId.equals(donor._id)) {
-      return res
-        .status(403)
-        .json({
-          status: 403,
-          message: "You can't accept your own request",
-          data: null,
-        });
+      return res.status(403).json({
+        status: 403,
+        message: "You can't accept your own request",
+        data: null,
+      });
     }
 
     // rule: the donor's blood type must be compatible
     if (!canDonateTo(donor.bloodType, request.bloodType)) {
-      return res
-        .status(400)
-        .json({
-          status: 400,
-          message: "Your blood type isn't compatible with this request",
-          data: null,
-        });
+      return res.status(400).json({
+        status: 400,
+        message: "Your blood type isn't compatible with this request",
+        data: null,
+      });
     }
 
     // has this donor accepted this request before?
@@ -108,6 +103,13 @@ const addDonation = async (req, res, next) => {
       ); // give the unit back
       throw err; // a double-tap lands here as a duplicate key (409) via the error middleware
     }
+
+    // tell the requester (the bell in the header)
+    await notify(
+      request.requesterId,
+      "وافق متبرع على طلبك",
+      `/requests/${request.referenceCode}`,
+    );
 
     return res
       .status(201)
