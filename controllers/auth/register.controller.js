@@ -1,5 +1,6 @@
 const bcrypt = require("bcryptjs");
 const User = require("../../models/user.model");
+const { uploadAvatar, deleteAvatar } = require("../../services/avatar.service");
 
 const SIGNUP_ROLES = ["donor", "requester"];
 
@@ -50,18 +51,35 @@ const register = async (req, res) => {
   // and middleware/error.middleware.js turns that error into a 409 response.
   const hashedPassword = await bcrypt.hash(password, 10);
 
-  const user = await User.create({
-    name,
-    email,
-    phone,
-    password: hashedPassword,
-    roles: [...new Set(roles)],
-    bloodType,
-    governorate,
-    area,
-    location: point,
-    termsAcceptedAt: new Date(),
-  });
+  // The photo is uploaded only after every field passed, so a wrong form never reaches Cloudinary.
+  let avatar = null;
+  if (req.file) {
+    try {
+      avatar = await uploadAvatar(req.file.buffer);
+    } catch {
+      return res.status(502).json({ status: 502, message: "Could not upload the profile picture", data: null });
+    }
+  }
+
+  let user;
+  try {
+    user = await User.create({
+      name,
+      email,
+      phone,
+      password: hashedPassword,
+      roles: [...new Set(roles)],
+      bloodType,
+      governorate,
+      area,
+      location: point,
+      avatarUrl: avatar?.url ?? null,
+      termsAcceptedAt: new Date(),
+    });
+  } catch (error) {
+    if (avatar) await deleteAvatar(avatar.publicId);
+    throw error;
+  }
 
   res.status(201).json({
     status: 201,
