@@ -15,6 +15,7 @@ const notificationRoutes = require("./routes/notifications/notification.routes.j
 const hospitalRoutes = require("./routes/hospitals/hospital.routes.js");
 const hospitalPortalRoutes = require("./routes/hospital_portal/hospital_portal.routes.js");
 const statsRoutes = require("./routes/stats/stats.routes");
+const donorRoutes = require("./routes/donor/donor.routes.js");
 
 const errorHandler = require("./middleware/error.middleware.js");
 
@@ -52,7 +53,7 @@ app.use("/api/notifications", notificationRoutes);
 app.use("/api/hospitals", hospitalRoutes);
 app.use("/api/hospital", hospitalPortalRoutes);
 app.use("/api/stats", statsRoutes);
-
+app.use("/api/donor", donorRoutes);
 // Not Found
 app.use((req, res) => {
   res.status(404).json({

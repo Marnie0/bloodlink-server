@@ -74,6 +74,44 @@ const paperSchema = new mongoose.Schema(
 
     reviewedAt: {
       type: Date,
+    }, // تاريخ شهادة فصيلة الدم
+    certificateDate: {
+      type: Date,
+    },
+
+    // موافقة المتبرع على الفحص الآلي
+    aiConsent: {
+      type: Boolean,
+    },
+
+    // مصدر فصيلة الدم
+    bloodTypeSource: {
+      type: String,
+      enum: ["declared", "extracted"],
+    },
+
+    // هل المتبرع طلب مراجعة الشهادة يدوياً
+    manualReviewRequested: {
+      type: Boolean,
+      default: false,
+    },
+
+    // تاريخ طلب المراجعة اليدوية
+    manualReviewRequestedAt: {
+      type: Date,
+    },
+
+    // بيانات الشهادة على Cloudinary
+    documentPublicId: {
+      type: String,
+    },
+
+    documentResourceType: {
+      type: String,
+    },
+
+    documentFormat: {
+      type: String,
     },
   },
   {
