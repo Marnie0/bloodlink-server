@@ -30,10 +30,7 @@ const get_my_requests = async (req, res, next) => {
       units: r.units,
       pledgedUnits: r.pledgedUnits,
       urgency: r.urgency,
-<<<<<<< HEAD
       neededBy: r.neededBy,
-=======
->>>>>>> 37a78f1aac3e0f7316972a9b12f8db09b7e65392
       status: r.status,
       trust: r.trust,
       createdAt: r.createdAt,
