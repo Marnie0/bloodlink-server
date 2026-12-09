@@ -94,6 +94,8 @@ const review_paper = async (req, res, next) => {
           }
 
           request.status = status;
+          // reviewed by our team (not the hospital): the donor list shows "ورقة تبدو سليمة"
+          if (status === "approved") request.trust = "looks_valid";
           request.note = reviewNote.trim();
           request.reviewedBy = req.user._id;
           request.reviewedAt = paper.reviewedAt;

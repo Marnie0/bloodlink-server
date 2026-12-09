@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const Paper = require("../../../models/paper.model.js");
+const { viewableUrl } = require("../../../services/certificate.service");
 
 const get_single_paper = async (req, res, next) => {
   try {
@@ -28,7 +29,7 @@ const get_single_paper = async (req, res, next) => {
     return res.status(200).json({
       status: 200,
       message: "Paper retrieved successfully",
-      data: paper,
+      data: { ...paper.toJSON(), documentUrl: viewableUrl(paper) },
     });
   } catch (error) {
     next(error);

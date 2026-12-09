@@ -1,4 +1,5 @@
 const Paper = require("../../../models/paper.model.js");
+const { viewableUrl } = require("../../../services/certificate.service");
 const User = require("../../../models/user.model.js");
 require("../../../models/hospital.model.js");
 
@@ -88,7 +89,8 @@ const get_all_papers = async (req, res, next) => {
     return res.status(200).json({
       status: 200,
       message: "Papers retrieved successfully",
-      data: papers,
+      // certificates are private files: give the admin a signed link that opens
+      data: papers.map((paper) => ({ ...paper.toJSON(), documentUrl: viewableUrl(paper) })),
       pagination: {
         total: total,
         page: pageNumber,

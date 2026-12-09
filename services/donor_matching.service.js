@@ -61,7 +61,7 @@ const getDistanceKm = (from, to) => {
 
 // بترجع المتبرعين اللي المفروض يوصلهم إشعار عن طلب معين في موجة معينة (1 أو 2).
 // الفانكشن دي لسه محدش بيناديها: اللي بينشر الطلب (وقت ما يبقى approved) هو اللي يناديها
-// ويبعت لكل متبرع notify(...) — شوف INTEGRATION_GUIDE.md.
+// ويبعت لكل متبرع notify(...). الموجات ميزة مستقبلية بقرار الفريق، فالفانكشن جاهزة بس مش متوصلة.
 const findDonorsForWave = async (request, hospital, wave) => {
   // من غير موقع حقيقي للمستشفى مينفعش نعرف مين قريب
   const hospitalPoint = getPoint(hospital?.location);
