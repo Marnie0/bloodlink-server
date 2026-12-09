@@ -79,7 +79,8 @@ const get_nearby_requests = async (req, res) => {
   });
   let filtered = results;
   if (filter === "urgent") {
-    filtered = results.filter((item) => item.urgency === "urgent");
+    // "عاجل" بيشمل urgent و critical (محمد ضاف critical = خلال 6 ساعات)
+    filtered = results.filter((item) => ["urgent", "critical"].includes(item.urgency));
   } else if (filter === "verified") {
     filtered = results.filter((item) => item.trust === "verified");
   } else if (filter === "lt5km") {
