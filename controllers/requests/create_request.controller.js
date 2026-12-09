@@ -6,7 +6,11 @@ const Paper = require("../../models/paper.model");
 const Counter = require("../../models/counter.model");
 
 const BLOOD_TYPES = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+<<<<<<< HEAD
+const URGENCY = ["normal", "urgent", "critical"]; // one list for the whole app
+=======
 const URGENCY = ["normal", "urgent"];
+>>>>>>> 37a78f1aac3e0f7316972a9b12f8db09b7e65392
 const MAX_UNITS = 6; // same limit as the form
 
 const httpError = (status, message) => Object.assign(new Error(message), { status });
@@ -101,7 +105,11 @@ const create_request = async (req, res, next) => {
             documentType: "blood_request",
             bloodType,
             documentUrl: uploaded.secure_url,
+<<<<<<< HEAD
+            isUrgent: urgency !== "normal",
+=======
             isUrgent: urgency === "urgent",
+>>>>>>> 37a78f1aac3e0f7316972a9b12f8db09b7e65392
           },
         ],
         { session },
