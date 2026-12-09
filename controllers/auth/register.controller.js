@@ -6,8 +6,19 @@ const SIGNUP_ROLES = ["donor", "requester"];
 const badRequest = (res, message) =>
   res.status(400).json({ status: 400, message, data: null });
 
+// The signup page sends { lat, lng } when the user shares their location (it's optional).
+// MongoDB's GeoJSON wants [lng, lat]: longitude first.
+const isNumberBetween = (value, min, max) =>
+  typeof value === "number" && Number.isFinite(value) && value >= min && value <= max;
+
+const toPoint = (location) => {
+  if (location === undefined || location === null) return undefined;
+  if (!isNumberBetween(location.lat, -90, 90) || !isNumberBetween(location.lng, -180, 180)) return null;
+  return { type: "Point", coordinates: [location.lng, location.lat] };
+};
+
 const register = async (req, res) => {
-  const { name, email, phone, password, roles, bloodType, governorate, area, terms } = req.body;
+  const { name, email, phone, password, roles, bloodType, governorate, area, terms, location } = req.body;
 
   if (!name || !email || !phone || !password || !roles || !governorate || !area) {
     return badRequest(res, "All fields are required");
@@ -29,6 +40,11 @@ const register = async (req, res) => {
     return badRequest(res, "Password must be at least 8 characters long");
   }
 
+  const point = toPoint(location);
+  if (point === null) {
+    return badRequest(res, "Location must have a valid lat and lng");
+  }
+
   // We don't check here if the email or phone is already used.
   // Both are "unique" in the user model, so MongoDB rejects a duplicate with error code 11000,
   // and middleware/error.middleware.js turns that error into a 409 response.
@@ -43,6 +59,7 @@ const register = async (req, res) => {
     bloodType,
     governorate,
     area,
+    location: point,
     termsAcceptedAt: new Date(),
   });
 
